@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-12">
+        <div class="text-center mb-5">
+            <h1 class="display-6 fw-bold mb-4"><i class="fas fa-tools text-primary me-2"></i> Admin Panel</h1>
+            <p class="text-muted">Manage symptoms, diseases, and expert rules.</p>
+        </div>
+
+        <ul class="nav nav-tabs mb-5" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold" id="symptoms-tab" data-bs-toggle="tab" data-bs-target="#symptoms" type="button" role="tab">Symptoms</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" id="diseases-tab" data-bs-toggle="tab" data-bs-target="#diseases" type="button" role="tab">Diseases</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" id="rules-tab" data-bs-toggle="tab" data-bs-target="#rules" type="button" role="tab">Rules</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="adminTabsContent">
+            <!-- Symptoms Tab -->
+            <div class="tab-pane fade show active" id="symptoms" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-4">Add New Symptom</h5>
+                                <form action="{{ url_for('add_symptom') }}" method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Name</label>
+                                        <input type="text" class="form-control" name="name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Description</label>
+                                        <textarea class="form-control" name="description" rows="3"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100 shadow rounded-pill">Save Symptom</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+                            <table class="table table-hover align-middle border-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="p-3">ID</th>
+                                        <th class="p-3">Name</th>
+                                        <th class="p-3">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for s in symptoms %}
+                                    <tr>
+                                        <td class="p-3">{{ s.id }}</td>
+                                        <td class="p-3 fw-bold">{{ s.name }}</td>
+                                        <td class="p-3 text-muted small">{{ s.description }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diseases Tab -->
+            <div class="tab-pane fade" id="diseases" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-4">Add New Disease</h5>
+                                <form action="{{ url_for('add_disease') }}" method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Name</label>
+                                        <input type="text" class="form-control" name="name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Description</label>
+                                        <textarea class="form-control" name="description" rows="3"></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Treatment Recommendation</label>
+                                        <textarea class="form-control" name="treatment" rows="3"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100 shadow rounded-pill">Save Disease</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+                            <table class="table table-hover align-middle border-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="p-3">ID</th>
+                                        <th class="p-3">Name</th>
+                                        <th class="p-3">Description</th>
+                                        <th class="p-3">Treatment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for d in diseases %}
+                                    <tr>
+                                        <td class="p-3">{{ d.id }}</td>
+                                        <td class="p-3 fw-bold">{{ d.name }}</td>
+                                        <td class="p-3 text-muted small">{{ d.description }}</td>
+                                        <td class="p-3 text-muted small">{{ d.treatment }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rules Tab -->
+            <div class="tab-pane fade" id="rules" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-4">Add New Rule</h5>
+                                <form action="{{ url_for('add_rule') }}" method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Disease</label>
+                                        <select class="form-select" name="disease_id" required>
+                                            {% for d in diseases %}
+                                            <option value="{{ d.id }}">{{ d.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Symptoms (Select Multiple)</label>
+                                        <div class="bg-light border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                                            {% for s in symptoms %}
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="symptom_ids" value="{{ s.id }}" id="rule_symptom_{{ s.id }}">
+                                                <label class="form-check-label small" for="rule_symptom_{{ s.id }}">
+                                                    {{ s.name }}
+                                                </label>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label">Confidence Weight (0.1 - 1.0)</label>
+                                        <input type="number" step="0.1" min="0.1" max="1.0" class="form-control" name="weight" value="1.0">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100 shadow rounded-pill">Create Rule</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+                            <table class="table table-hover align-middle border-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="p-3">Rule ID</th>
+                                        <th class="p-3">Disease</th>
+                                        <th class="p-3">Symptoms Required</th>
+                                        <th class="p-3 text-center">Weight</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for r in rules %}
+                                    <tr>
+                                        <td class="p-3 text-center">{{ r.id }}</td>
+                                        <td class="p-3 fw-bold">{{ r.disease.name }}</td>
+                                        <td class="p-3">
+                                            {% for c in r.conditions %}
+                                            <span class="badge bg-light text-primary border border-primary-subtle px-2 py-1 me-1">{{ c.symptom.name }}</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td class="p-3 text-center fw-bold">{{ r.confidence_weight }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

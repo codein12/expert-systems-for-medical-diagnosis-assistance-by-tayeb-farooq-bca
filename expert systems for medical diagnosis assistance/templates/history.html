@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-10">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold"><i class="fas fa-history text-primary me-2"></i> Consultation History</h2>
+            <p class="text-muted">A complete list of your previous medical analyses.</p>
+        </div>
+
+        {% if consultations %}
+        <div class="table-responsive bg-white rounded-4 shadow-sm p-4">
+            <table class="table table-hover align-middle border-0 mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="border-0 p-3">Date & Time</th>
+                        <th class="border-0 p-3">Symptoms Entered</th>
+                        <th class="border-0 p-3">Top Result</th>
+                        <th class="border-0 p-3 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for consultation in consultations %}
+                    <tr>
+                        <td class="p-3">
+                            <div class="fw-bold">{{ consultation.timestamp.strftime('%Y-%m-%d') }}</div>
+                            <small class="text-muted">{{ consultation.timestamp.strftime('%H:%M:%S') }}</small>
+                        </td>
+                        <td class="p-3">
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for symptom in consultation.symptoms[:3] %}
+                                <span class="badge bg-light text-primary border border-primary-subtle px-2 py-1">{{ symptom.name }}</span>
+                                {% endfor %}
+                                {% if consultation.symptoms|length > 3 %}
+                                <span class="badge bg-secondary px-2 py-1">+{{ consultation.symptoms|length - 3 }} more</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            {% set top_diagnosis = consultation.diagnoses|sort(attribute='confidence_score', reverse=True)|first %}
+                            {% if top_diagnosis %}
+                            <div class="fw-bold text-primary">{{ top_diagnosis.disease.name }}</div>
+                            <div class="progress mt-1" style="height: 6px; width: 100px; border-radius: 3px;">
+                                <div class="progress-bar {% if top_diagnosis.confidence_score > 80 %}bg-success{% elif top_diagnosis.confidence_score > 50 %}bg-warning{% else %}bg-info{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ top_diagnosis.confidence_score }}%" 
+                                     aria-valuenow="{{ top_diagnosis.confidence_score }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">No matches found</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-3 text-center">
+                            <a href="{{ url_for('results', consultation_id=consultation.id) }}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+                                View Details <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card p-5 text-center border-0 shadow-sm rounded-4">
+            <div class="card-body">
+                <i class="fas fa-notes-medical fa-4x text-muted mb-4 opacity-25"></i>
+                <h3 class="h4 mb-3">No consultations yet</h3>
+                <p class="text-muted mb-4">Start your first analysis by clicking the button below.</p>
+                <a href="{{ url_for('diagnose') }}" class="btn btn-primary btn-lg shadow rounded-pill px-5">Get Started Now</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

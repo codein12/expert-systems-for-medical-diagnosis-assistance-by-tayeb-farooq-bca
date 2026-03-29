@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold display-6"><i class="fas fa-body text-primary me-2"></i>Structured Symptom Analysis</h2>
+            <p class="text-muted lead">Follow the head-to-feet guide to select your symptoms for an accurate diagnosis.</p>
+        </div>
+
+        <form method="POST">
+            <div class="accordion shadow-lg rounded-4 overflow-hidden" id="symptomAccordion">
+                
+                {% set categories = [
+                    ('Head', 'fas fa-head-side-virus'),
+                    ('Eyes', 'fas fa-eye'),
+                    ('Ears', 'fas fa-ear-listen'),
+                    ('Nose/Throat', 'fas fa-mouth-hygiene'),
+                    ('Chest', 'fas fa-lungs'),
+                    ('Abdomen', 'fas fa-stomach'),
+                    ('Pelvic', 'fas fa-venus-mars'),
+                    ('Limbs/Skin', 'fas fa-hand-holding-medical'),
+                    ('Systemic', 'fas fa-biohazard')
+                ] %}
+
+                {% for cat_name, icon in categories %}
+                <div class="accordion-item border-0 border-bottom">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button {% if not loop.first %}collapsed{% endif %} py-4 px-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                                    <i class="{{ icon }} fa-lg"></i>
+                                </div>
+                                <div>
+                                    <span class="fw-bold fs-5 d-block">{{ cat_name }}</span>
+                                    <small class="text-muted">Select symptoms related to this area</small>
+                                </div>
+                            </div>
+                        </button>
+                    </h2>
+                    <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" data-bs-parent="#symptomAccordion">
+                        <div class="accordion-body p-4 bg-light bg-opacity-50">
+                            <div class="row g-3">
+                                {% for symptom in symptoms if symptom.category == cat_name %}
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check p-3 bg-white border rounded-3 h-100 shadow-sm symptom-card" style="cursor: pointer;">
+                                        <input class="form-check-input me-3 ms-0" type="checkbox" name="symptoms" value="{{ symptom.id }}" id="symptom_{{ symptom.id }}">
+                                        <label class="form-check-label w-100" for="symptom_{{ symptom.id }}">
+                                            <span class="fw-bold d-block">{{ symptom.name }}</span>
+                                            <small class="text-muted">{{ symptom.description }}</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="text-center mt-5 mb-5">
+                <div class="card bg-primary text-white p-4 rounded-4 shadow-lg d-inline-block px-5">
+                    <p class="mb-3 opacity-75">Ready for analysis?</p>
+                    <button type="submit" class="btn btn-light btn-lg px-5 rounded-pill fw-bold text-primary shadow">
+                        Analyze My Symptoms <i class="fas fa-microscope ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Make entire card clickable
+    document.querySelectorAll('.symptom-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'INPUT') {
+                const checkbox = card.querySelector('input');
+                checkbox.checked = !checkbox.checked;
+            }
+        });
+    });
+</script>
+<style>
+    .accordion-button:not(.collapsed) {
+        background-color: white;
+        color: var(--primary-color);
+        box-shadow: none;
+    }
+    .accordion-button:focus {
+        box-shadow: none;
+    }
+    .symptom-card:hover {
+        border-color: var(--primary-color) !important;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
